@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=record_uploader
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db-migration:/docker-entrypoint-initdb.d/db-migration-scripts
+      - ./db-migration/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./init-db.sh:/init-db.sh
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/init-db.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d record_uploader"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
